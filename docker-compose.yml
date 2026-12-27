@@ -18,7 +18,12 @@ services:
   app:
     build: .
     environment:
-      DATABASE_URL: postgresql+psycopg://workflow:workflow@db:5432/workflow
+      # Development-only credentials for the local Compose database.
+      DATABASE_USERNAME: workflow
+      DATABASE_PASSWORD: workflow
+      DATABASE_HOST: db
+      DATABASE_PORT: 5432
+      DATABASE_NAME: workflow
     ports:
       - "8000:8000"
     depends_on:

@@ -16,7 +16,7 @@ class Settings(BaseSettings):
     app_debug: bool = False
     api_v1_prefix: str = "/api/v1"
     database_username: str = "workflow"
-    database_password: str = "workflow"
+    database_password: SecretStr = SecretStr("workflow")
     database_host: str = "localhost"
     database_port: int = 5432
     database_name: str = "workflow"
@@ -29,7 +29,7 @@ class Settings(BaseSettings):
         if self.app_env.lower() == "production":
             if self.jwt_secret_key.get_secret_value() == "development-only-change-this-secret-key":
                 raise ValueError("JWT_SECRET_KEY must be set to a production secret")
-            if self.database_password == "workflow":
+            if self.database_password.get_secret_value() == "workflow":
                 raise ValueError("DATABASE_PASSWORD must be set for production")
             if self.app_debug:
                 raise ValueError("APP_DEBUG must be false in production")

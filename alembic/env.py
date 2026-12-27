@@ -21,7 +21,7 @@ def get_database_url() -> URL:
     return URL.create(
         drivername="postgresql+psycopg",
         username=settings.database_username,
-        password=settings.database_password,
+        password=settings.database_password.get_secret_value(),
         host=settings.database_host,
         port=settings.database_port,
         database=settings.database_name,

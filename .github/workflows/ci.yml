@@ -5,6 +5,28 @@ on:
 jobs:
   checks:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: enterprise_workflow_engine_test
+          POSTGRES_USER: workflow_test
+          POSTGRES_PASSWORD: ci_test_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U workflow_test -d enterprise_workflow_engine_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_USERNAME: workflow_test
+      DATABASE_PASSWORD: ci_test_password
+      DATABASE_HOST: localhost
+      DATABASE_PORT: 5432
+      DATABASE_NAME: enterprise_workflow_engine_test
+      JWT_SECRET_KEY: ci-only-secret-for-test-runs
+      EWE_RUN_POSTGRES_TESTS: "1"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -12,6 +34,8 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: python -m pip install -e '.[dev]'
+      - run: alembic upgrade head
       - run: ruff check .
       - run: ruff format --check .
       - run: pytest
+      - run: pytest tests_postgres

@@ -29,6 +29,19 @@ ruff format --check .
 alembic check
 ```
 
-Tests use an isolated in-memory SQLite database and do not touch the configured development PostgreSQL database. PostgreSQL row-lock behavior needs a separate concurrent integration run.
+The default test suite uses an isolated in-memory SQLite database. PostgreSQL locking and integrity checks live in a separate guarded suite described below.
+
+## PostgreSQL integration tests
+
+Use a dedicated database whose name ends in `_test`. The suite refuses to run without both that naming guard and `EWE_RUN_POSTGRES_TESTS=1`. Set the PostgreSQL connection settings to the dedicated test database, apply migrations, and run:
+
+```powershell
+$env:DATABASE_NAME = "enterprise_workflow_engine_test"
+$env:EWE_RUN_POSTGRES_TESTS = "1"
+alembic upgrade head
+pytest tests_postgres
+```
+
+The PostgreSQL suite creates uniquely named fixtures and removes only its own test entities; audit rows remain with nullable references by design. Do not point it at a development or production database.
 
 See [architecture](docs/architecture.md), [API design](docs/api-design.md), [database schema](docs/database-schema.md), and [security](docs/security.md).
