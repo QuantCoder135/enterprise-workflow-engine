@@ -20,6 +20,7 @@ class Settings(BaseSettings):
     database_host: str = "localhost"
     database_port: int = 5432
     database_name: str = "workflow"
+    database_sslmode: str = "prefer"
     jwt_secret_key: SecretStr = SecretStr("development-only-change-this-secret-key")
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 30
@@ -33,6 +34,16 @@ class Settings(BaseSettings):
                 raise ValueError("DATABASE_PASSWORD must be set for production")
             if self.app_debug:
                 raise ValueError("APP_DEBUG must be false in production")
+            if self.database_sslmode != "require":
+                raise ValueError("DATABASE_SSLMODE must be require in production")
+        if self.database_sslmode not in {
+            "disable",
+            "prefer",
+            "require",
+            "verify-ca",
+            "verify-full",
+        }:
+            raise ValueError("DATABASE_SSLMODE is not a supported PostgreSQL SSL mode")
         if self.access_token_expire_minutes < 1:
             raise ValueError("ACCESS_TOKEN_EXPIRE_MINUTES must be positive")
         return self

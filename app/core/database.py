@@ -13,14 +13,26 @@ class Base(DeclarativeBase):
 
 
 settings = get_settings()
-database_url = URL.create(
-    drivername="postgresql+psycopg",
-    username=settings.database_username,
-    password=settings.database_password.get_secret_value(),
-    host=settings.database_host,
-    port=settings.database_port,
-    database=settings.database_name,
-)
+
+
+def build_database_url(settings) -> URL:
+    """Create a safely escaped PostgreSQL URL and require TLS for Neon hosts."""
+    return URL.create(
+        drivername="postgresql+psycopg",
+        username=settings.database_username,
+        password=settings.database_password.get_secret_value(),
+        host=settings.database_host,
+        port=settings.database_port,
+        database=settings.database_name,
+        query={
+            "sslmode": "require"
+            if settings.database_host.lower().endswith(".neon.tech")
+            else settings.database_sslmode
+        },
+    )
+
+
+database_url = build_database_url(settings)
 engine = create_engine(database_url, pool_pre_ping=True)
 SessionLocal = sessionmaker(bind=engine, class_=Session, autoflush=False, autocommit=False)
 
